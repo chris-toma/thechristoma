@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "rates": "node scripts/update-rates.js",
-    "dev": "npm run rates && firebase serve --only hosting",
+    "dev": "npm run rates && firebase serve --only hosting --port 5050",
     "deploy": "firebase deploy --only hosting"
   }
 }

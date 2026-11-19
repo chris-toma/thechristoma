@@ -24,7 +24,7 @@ scripts/
 Requires Node 20+ and the Firebase CLI (`npm install -g firebase-tools`).
 
 ```bash
-npm run dev      # refresh exchange rates and serve on http://localhost:5000
+npm run dev      # refresh exchange rates and serve on http://localhost:5050
 ```
 
 ## Deploy
