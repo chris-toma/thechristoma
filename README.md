@@ -1,45 +1,36 @@
-# Cristian Toma - Personal Website
+# thechristoma.com
 
-A professional one-page website showcasing the experience and achievements of Cristian Toma, a 10x Engineer.
+Personal website of Cristian Toma, including the Romanian hourly rate calculator. Static HTML, CSS and JavaScript on Firebase Hosting (project `thechristoma`).
 
-## Technologies Used
-- HTML5
-- CSS3
-- Minimal JavaScript
-- Firebase Hosting
+## Structure
 
-## Project Structure
 ```
-.
-├── index.html          # Main HTML file
-├── styles.css          # CSS styles
-├── script.js           # JavaScript functionality
-└── assets/            # Images and other assets
+public/                  # Everything deployed
+├── index.html           # Homepage
+├── 404.html
+├── assets/              # Shared styles (site.css), theme and nav scripts
+└── calculator/          # Hourly rate calculator (/calculator/)
+    ├── app.js           # UI and calculations
+    ├── pfa.js, srl.js   # PFA and SRL micro tax rules
+    ├── holidays.js      # Romanian public holidays (Nager.Date, local fallback)
+    └── rates.json       # BNR exchange rates — generated, not committed
+scripts/
+├── rates.js             # Fetches BNR exchange rates
+└── update-rates.js      # Writes public/calculator/rates.json
 ```
-
-## Setup Instructions
-
-1. Clone this repository
-2. Make sure you have Firebase CLI installed:
-   ```bash
-   npm install -g firebase-tools
-   ```
-3. Login to Firebase:
-   ```bash
-   firebase login
-   ```
-4. Initialize Firebase (select Hosting):
-   ```bash
-   firebase init
-   ```
-5. Deploy to Firebase:
-   ```bash
-   firebase deploy
-   ```
-
-## Firebase Configuration
-- Project Name: thechristoma
-- Region: Frankfurt (eu-central1)
 
 ## Development
-To run the project locally, simply open `index.html` in your web browser. 
+
+Requires Node 20+ and the Firebase CLI (`npm install -g firebase-tools`).
+
+```bash
+npm run dev      # refresh exchange rates and serve on http://localhost:5000
+```
+
+## Deploy
+
+```bash
+npm run deploy   # firebase deploy --only hosting
+```
+
+The BNR feed can't be read from the browser (no CORS), so exchange rates are saved to `rates.json` by a predeploy hook. They are as fresh as the last deploy; the calculator falls back to built-in rates if the file is missing, and users can edit them.

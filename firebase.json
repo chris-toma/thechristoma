@@ -1,10 +1,17 @@
 {
   "hosting": {
-    "public": ".",
+    "public": "public",
+    "predeploy": "node \"$PROJECT_DIR/scripts/update-rates.js\"",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "/calculator/rates.json",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
     ]
   }
 }

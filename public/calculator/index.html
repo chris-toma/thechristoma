@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hourly Rate Calculator — Cristian Toma</title>
+  <meta name="description" content="Hourly rate calculator for Romania: public holidays, vacation, PFA and SRL micro taxes, in RON, EUR and USD.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="calculator.css">
+  <script src="/assets/theme.js"></script>
+  <script type="module" src="/assets/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/"><span class="brand-mark">CT</span>Cristian Toma</a>
+      <button class="icon-button menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="nav" id="site-nav" aria-label="Main">
+        <a href="/#about">About</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#skills">Skills</a>
+        <a href="/#tools">Tools</a>
+        <a href="/#contact">Contact</a>
+        <a href="/calculator/" aria-current="page">Rate calculator</a>
+      </nav>
+      <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="page-head">
+    <div class="container">
+      <p class="kicker">Tools · Romania</p>
+      <h1>Hourly Rate Calculator</h1>
+      <p class="lead">Accounts for public holidays, vacation, sick leave, PFA and SRL micro taxes.</p>
+    </div>
+  </section>
+
+  <main class="container layout">
+    <aside class="settings">
+      <details class="card" data-card="working-time" open>
+        <summary class="card-head"><h2>Working time</h2></summary>
+        <div class="grid">
+          <label>Year
+            <input id="year" type="number" min="1900" max="2099" step="1">
+          </label>
+          <label>Hours / day
+            <input id="hoursPerDay" type="number" min="1" max="24" step="0.5" value="8">
+          </label>
+          <label>Vacation days
+            <input id="vacationDays" type="number" min="0" step="1" value="21">
+          </label>
+          <label>Sick leave days
+            <input id="sickDays" type="number" min="0" step="1" value="15">
+          </label>
+        </div>
+        <label class="checkbox">
+          <input id="includeHolidays" type="checkbox" checked>
+          Deduct public holidays
+        </label>
+      </details>
+
+      <details class="card" data-card="rates" open>
+        <summary class="card-head"><h2>Exchange rates <small id="ratesSource"></small></h2></summary>
+        <div class="grid">
+          <label>1 EUR = RON
+            <input id="rateEurRon" type="number" min="0" step="0.0001">
+          </label>
+          <label>1 USD = RON
+            <input id="rateUsdRon" type="number" min="0" step="0.0001">
+          </label>
+        </div>
+      </details>
+
+      <details class="card" data-card="pfa-settings" open>
+        <summary class="card-head"><h2>Adjustments &amp; PFA</h2></summary>
+        <div class="grid">
+          <label>Adjustment (%)
+            <input id="adjustment" type="number" step="0.5" value="-5">
+          </label>
+          <label>Minimum wage (RON)
+            <input id="minWage" type="number" min="0" step="1">
+          </label>
+          <label class="span-2">Deductible expenses — PFA &amp; SRL (RON / year)
+            <input id="expenses" type="number" min="0" step="100" value="0">
+          </label>
+        </div>
+        <p class="note">PFA in <em>sistem real</em>: 10% income tax, 25% CAS (base 12 or 24 minimum wages), 10% CASS (base 6–72 minimum wages; 60 before 2026). The minimum wage follows the selected year.</p>
+      </details>
+
+      <details class="card" data-card="srl-settings" open>
+        <summary class="card-head"><h2>SRL micro</h2></summary>
+        <div class="grid">
+          <label class="span-2">Employee gross salary (RON / month)
+            <input id="srlSalary" type="number" min="0" step="50">
+          </label>
+        </div>
+        <label class="checkbox">
+          <input id="srlOwnerEmployee" type="checkbox" checked>
+          The owner is the employee
+        </label>
+        <p class="note">A micro needs at least one full-time employee. Revenue is assumed evenly spread; above the cap the SRL pays 16% profit tax from the quarter it was exceeded. All profit is paid out as dividends.</p>
+      </details>
+    </aside>
+
+    <div class="results">
+      <details class="card" data-card="result" open>
+        <summary class="card-head"><h2>Result</h2></summary>
+        <div id="breakdown" class="breakdown"></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th></th><th>RON</th><th>EUR</th><th>USD</th></tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <p class="note">Edit any gross cell — the rest are recalculated from it (highlighted). Monthly = yearly ÷ 12. Hourly = yearly ÷ (working days × hours/day).</p>
+      </details>
+
+      <details class="card" data-card="pfa-result" open>
+        <summary class="card-head"><h2>PFA taxes per year</h2></summary>
+        <dl id="pfa" class="pfa"></dl>
+        <details class="thresholds">
+          <summary>Thresholds (plafoane) for the year</summary>
+          <table><tbody id="pfaThresholds"></tbody></table>
+          <p class="note">Contributions are computed once on the annual net income, then spread over hours, days and months. Thresholds use the minimum gross wage in force on 1 January of the income year.</p>
+        </details>
+      </details>
+
+      <details class="card" data-card="srl-result" open>
+        <summary class="card-head"><h2>SRL micro per year</h2><span id="srlRegime" class="badge"></span></summary>
+        <dl id="srl" class="pfa"></dl>
+        <details class="thresholds">
+          <summary>Thresholds (plafoane) for the year</summary>
+          <table><tbody id="srlThresholds"></tbody></table>
+          <p class="note">The micro cap is converted at the BNR EUR rate on the last banking day of the previous year. The salary is approximate: no personal deduction or minimum-wage tax relief.</p>
+        </details>
+      </details>
+
+      <details class="card" data-card="holidays">
+        <summary class="card-head"><h2>Public holidays in <span id="holidayYear"></span></h2></summary>
+        <ul id="holidayList" class="holidays"></ul>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; <span data-year>2026</span> Cristian Toma</span>
+      <nav aria-label="Footer">
+        <a href="/calculator/">Rate calculator</a>
+        <a href="https://www.linkedin.com/in/cristian-toma-9a1b8974/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/chris-toma" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

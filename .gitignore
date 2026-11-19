@@ -83,3 +83,6 @@ config.json
 # OS files
 .DS_Store
 Thumbs.db
+
+# Generated before each deploy
+public/calculator/rates.json

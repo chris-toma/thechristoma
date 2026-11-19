@@ -1,0 +1,11 @@
+{
+  "name": "thechristoma",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "rates": "node scripts/update-rates.js",
+    "dev": "npm run rates && firebase serve --only hosting",
+    "deploy": "firebase deploy --only hosting"
+  }
+}
