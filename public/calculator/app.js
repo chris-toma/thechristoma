@@ -15,7 +15,7 @@ const MONTHS_PER_YEAR = 12;
 // The last edited cell stays fixed; every other cell is derived from it.
 const state = {
   calendar: null,
-  source: { period: 'yearly', currency: 'RON', value: 120000 },
+  source: { period: 'hourly', currency: 'USD', value: 70 },
 };
 
 const dateFormatter = new Intl.DateTimeFormat('ro-RO', {
@@ -116,6 +116,7 @@ function renderTable() {
     if (!period) return;
     state.source = { period, currency, value: parseAmount(event.target.value) };
     calculate();
+    saveSettings();
   });
 
   // Reformat the edited cell with separators once the user leaves it.
@@ -312,7 +313,7 @@ function renderSrl(srl, pfaNet) {
     ...taxes.map(([label, amount]) => row(label, amount, {
       cls: 'sub', share: `${percentOf(amount, totalTaxes)} of taxes`,
     })),
-    row(diff >= 0 ? 'More than PFA' : 'Less than PFA', Math.abs(diff), { cls: diff >= 0 ? 'better' : 'worse' }),
+    row(diff >= 0 ? 'SRL pays more by' : 'PFA pays more by', Math.abs(diff), { cls: diff >= 0 ? 'better' : 'worse' }),
   ].join('');
 
   const tiers = [6, 12, 24].map((wages) => `<tr><th>CASS on dividends from ${wages} wages</th>
@@ -338,11 +339,57 @@ function renderHolidays() {
     .join('');
 }
 
+/*
+ * User edits are remembered per browser. Only fields the user actually changed are stored,
+ * so untouched ones keep following their defaults (e.g. fresh BNR rates, the year's minimum wage).
+ */
+const SETTINGS_KEY = 'calculatorSettings';
+const SETTING_FIELDS = [
+  'year', 'hoursPerDay', 'vacationDays', 'sickDays', 'includeHolidays', 'rateEurRon', 'rateUsdRon',
+  'adjustment', 'expenses', 'minWage', 'srlSalary', 'srlOwnerEmployee',
+];
+const YEAR_DEPENDENT_FIELDS = ['minWage', 'srlSalary'];
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    return { fields: saved?.fields ?? {}, source: saved?.source ?? null };
+  } catch {
+    return { fields: {}, source: null };
+  }
+}
+
+const settings = loadSettings();
+
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ fields: settings.fields, source: state.source }));
+  } catch {
+    // Storage unavailable: edits still work, they just aren't remembered.
+  }
+}
+
+const isValidSource = (source) => PERIODS.some(({ key }) => key === source?.period)
+  && CURRENCIES.includes(source?.currency)
+  && Number.isFinite(source?.value) && source.value >= 0;
+
+const fieldValue = (input) => (input.type === 'checkbox' ? input.checked : input.value);
+
+function restoreField(id) {
+  if (!(id in settings.fields)) return;
+  const input = $(id);
+  if (input.type === 'checkbox') input.checked = Boolean(settings.fields[id]);
+  else input.value = String(settings.fields[id]);
+}
+
+if (isValidSource(settings.source)) state.source = settings.source;
+
 renderTable();
 const { period, currency, value } = state.source;
 $(cellId(period, currency)).value = moneyFormatter.format(value);
 
 $('year').value = new Date().getFullYear();
+restoreField('year');
 const applyYearRules = () => {
   const { minWage } = pfaRules(num('year'));
   $('minWage').value = minWage;
@@ -350,14 +397,28 @@ const applyYearRules = () => {
 };
 applyYearRules();
 $('year').addEventListener('change', () => {
+  // A new year brings its own minimum wage, replacing any earlier override.
+  for (const id of YEAR_DEPENDENT_FIELDS) delete settings.fields[id];
+  saveSettings();
   applyYearRules();
   loadCalendar();
 });
-[
-  'vacationDays', 'sickDays', 'hoursPerDay', 'includeHolidays', 'rateEurRon', 'rateUsdRon',
-  'adjustment', 'expenses', 'minWage', 'srlSalary', 'srlOwnerEmployee',
-]
-  .forEach((id) => $(id).addEventListener('input', calculate));
+for (const id of SETTING_FIELDS) {
+  $(id).addEventListener('input', () => {
+    settings.fields[id] = fieldValue($(id));
+    saveSettings();
+    if (id !== 'year') calculate();
+  });
+}
+
+$('resetSettings').addEventListener('click', () => {
+  try {
+    localStorage.removeItem(SETTINGS_KEY);
+  } catch {
+    // Nothing stored.
+  }
+  window.location.reload();
+});
 
 /** Remembers which cards are open or collapsed (per browser; storage may be unavailable). */
 function persistCardState() {
@@ -383,4 +444,6 @@ function persistCardState() {
 
 persistCardState();
 await loadRates();
+// Restore after the defaults and fetched rates are in place, so saved edits win.
+SETTING_FIELDS.filter((id) => id !== 'year').forEach(restoreField);
 await loadCalendar();

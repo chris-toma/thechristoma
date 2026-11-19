@@ -39,7 +39,10 @@
     <div class="container">
       <p class="kicker">Tools · Romania</p>
       <h1>Hourly Rate Calculator</h1>
-      <p class="lead">Accounts for public holidays, vacation, sick leave, PFA and SRL micro taxes.</p>
+      <div class="page-head-row">
+        <p class="lead">Accounts for public holidays, vacation, sick leave, PFA and SRL micro taxes. Your changes are saved in this browser.</p>
+        <button class="button" id="resetSettings" type="button">Reset to defaults</button>
+      </div>
     </div>
   </section>
 
@@ -55,7 +58,7 @@
             <input id="hoursPerDay" type="number" min="1" max="24" step="0.5" value="8">
           </label>
           <label>Vacation days
-            <input id="vacationDays" type="number" min="0" step="1" value="21">
+            <input id="vacationDays" type="number" min="0" step="1" value="25">
           </label>
           <label>Sick leave days
             <input id="sickDays" type="number" min="0" step="1" value="15">

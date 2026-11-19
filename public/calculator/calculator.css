@@ -27,7 +27,18 @@
 }
 
 .page-head h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -0.035em; }
-.page-head .lead { margin: 12px 0 0; max-width: 60ch; color: var(--muted); font-size: 1.05rem; }
+.page-head .lead { margin: 0; max-width: 60ch; color: var(--muted); font-size: 1.05rem; }
+
+.page-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.page-head-row .button { padding: 10px 16px; font-size: 0.875rem; }
 
 /* Layout */
 .layout {
