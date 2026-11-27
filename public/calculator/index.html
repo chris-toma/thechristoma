@@ -23,9 +23,8 @@
       <nav class="nav" id="site-nav" aria-label="Main">
         <a href="/#about">About</a>
         <a href="/#experience">Experience</a>
-        <a href="/#skills">Skills</a>
         <a href="/#tools">Tools</a>
-        <a href="/#contact">Contact</a>
+        <a href="/#skills">Skills</a>
         <a href="/calculator/" aria-current="page">Rate calculator</a>
       </nav>
       <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode">
@@ -36,20 +35,19 @@
   </header>
 
   <section class="page-head">
-    <div class="container">
-      <p class="kicker">Tools · Romania</p>
-      <h1>Hourly Rate Calculator</h1>
-      <div class="page-head-row">
-        <p class="lead">Accounts for public holidays, vacation, sick leave, PFA and SRL micro taxes. Your changes are saved in this browser.</p>
-        <button class="button" id="resetSettings" type="button">Reset to defaults</button>
+    <div class="container page-head-row">
+      <div>
+        <h1>Hourly Rate Calculator <span class="tag">Romania</span></h1>
+        <p class="lead">Rates, holidays, PFA &amp; SRL micro taxes · your changes are saved in this browser</p>
       </div>
+      <button class="button" id="resetSettings" type="button">Reset to defaults</button>
     </div>
   </section>
 
   <main class="container layout">
-    <aside class="settings">
-      <details class="card" data-card="working-time" open>
-        <summary class="card-head"><h2>Working time</h2></summary>
+    <aside class="settings card">
+      <section class="settings-group">
+        <h2>Working time</h2>
         <div class="grid">
           <label>Year
             <input id="year" type="number" min="1900" max="2099" step="1">
@@ -68,10 +66,10 @@
           <input id="includeHolidays" type="checkbox" checked>
           Deduct public holidays
         </label>
-      </details>
+      </section>
 
-      <details class="card" data-card="rates" open>
-        <summary class="card-head"><h2>Exchange rates <small id="ratesSource"></small></h2></summary>
+      <section class="settings-group">
+        <h2>Exchange rates <small id="ratesSource"></small></h2>
         <div class="grid">
           <label>1 EUR = RON
             <input id="rateEurRon" type="number" min="0" step="0.0001">
@@ -80,10 +78,10 @@
             <input id="rateUsdRon" type="number" min="0" step="0.0001">
           </label>
         </div>
-      </details>
+      </section>
 
-      <details class="card" data-card="pfa-settings" open>
-        <summary class="card-head"><h2>Adjustments &amp; PFA</h2></summary>
+      <section class="settings-group">
+        <h2>Adjustments &amp; PFA</h2>
         <div class="grid">
           <label>Adjustment (%)
             <input id="adjustment" type="number" step="0.5" value="-5">
@@ -96,21 +94,19 @@
           </label>
         </div>
         <p class="note">PFA in <em>sistem real</em>: 10% income tax, 25% CAS (base 12 or 24 minimum wages), 10% CASS (base 6–72 minimum wages; 60 before 2026). The minimum wage follows the selected year.</p>
-      </details>
+      </section>
 
-      <details class="card" data-card="srl-settings" open>
-        <summary class="card-head"><h2>SRL micro</h2></summary>
-        <div class="grid">
-          <label class="span-2">Employee gross salary (RON / month)
-            <input id="srlSalary" type="number" min="0" step="50">
-          </label>
-        </div>
+      <section class="settings-group">
+        <h2>SRL micro</h2>
+        <label>Employee gross salary (RON / month)
+          <input id="srlSalary" type="number" min="0" step="50">
+        </label>
         <label class="checkbox">
           <input id="srlOwnerEmployee" type="checkbox" checked>
           The owner is the employee
         </label>
         <p class="note">A micro needs at least one full-time employee. Revenue is assumed evenly spread; above the cap the SRL pays 16% profit tax from the quarter it was exceeded. All profit is paid out as dividends.</p>
-      </details>
+      </section>
     </aside>
 
     <div class="results">
@@ -128,25 +124,27 @@
         <p class="note">Edit any gross cell — the rest are recalculated from it (highlighted). Monthly = yearly ÷ 12. Hourly = yearly ÷ (working days × hours/day).</p>
       </details>
 
-      <details class="card" data-card="pfa-result" open>
-        <summary class="card-head"><h2>PFA taxes per year</h2></summary>
-        <dl id="pfa" class="pfa"></dl>
-        <details class="thresholds">
-          <summary>Thresholds (plafoane) for the year</summary>
-          <table><tbody id="pfaThresholds"></tbody></table>
-          <p class="note">Contributions are computed once on the annual net income, then spread over hours, days and months. Thresholds use the minimum gross wage in force on 1 January of the income year.</p>
+      <div class="compare">
+        <details class="card" data-card="pfa-result" open>
+          <summary class="card-head"><h2>PFA taxes per year</h2></summary>
+          <dl id="pfa" class="pfa"></dl>
+          <details class="thresholds">
+            <summary>Thresholds (plafoane) for the year</summary>
+            <table><tbody id="pfaThresholds"></tbody></table>
+            <p class="note">Contributions are computed once on the annual net income, then spread over hours, days and months. Thresholds use the minimum gross wage in force on 1 January of the income year.</p>
+          </details>
         </details>
-      </details>
 
-      <details class="card" data-card="srl-result" open>
-        <summary class="card-head"><h2>SRL micro per year</h2><span id="srlRegime" class="badge"></span></summary>
-        <dl id="srl" class="pfa"></dl>
-        <details class="thresholds">
-          <summary>Thresholds (plafoane) for the year</summary>
-          <table><tbody id="srlThresholds"></tbody></table>
-          <p class="note">The micro cap is converted at the BNR EUR rate on the last banking day of the previous year. The salary is approximate: no personal deduction or minimum-wage tax relief.</p>
+        <details class="card" data-card="srl-result" open>
+          <summary class="card-head"><h2>SRL micro per year</h2><span id="srlRegime" class="badge"></span></summary>
+          <dl id="srl" class="pfa"></dl>
+          <details class="thresholds">
+            <summary>Thresholds (plafoane) for the year</summary>
+            <table><tbody id="srlThresholds"></tbody></table>
+            <p class="note">The micro cap is converted at the BNR EUR rate on the last banking day of the previous year. The salary is approximate: no personal deduction or minimum-wage tax relief.</p>
+          </details>
         </details>
-      </details>
+      </div>
 
       <details class="card" data-card="holidays">
         <summary class="card-head"><h2>Public holidays in <span id="holidayYear"></span></h2></summary>
